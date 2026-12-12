@@ -1,16 +1,19 @@
 <script>
 	import favicon from '$lib/assets/favicon.svg';
 	import { base } from '$app/paths';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 	let { children } = $props();
 
-	let pathname = $derived($page.url.pathname);
-	let questsActive = $derived(pathname === `${base}/` || pathname === base || pathname === '/');
-	let modsActive = $derived(pathname === `${base}/mods` || pathname === `${base}/mods/`);
-	let enhancementsActive = $derived(
-		pathname === `${base}/enhancements` || pathname === `${base}/enhancements/`
-	);
+	/** Nav tabs in display order; `href` is also the path the tab is active on. */
+	const TABS = [
+		{ href: '/', label: 'Quests' },
+		{ href: '/mods', label: 'Mods' },
+		{ href: '/enhancements', label: 'Enhancements' }
+	];
+
+	/** Current path with the deploy base and any trailing slash removed. */
+	let path = $derived(page.url.pathname.replace(base, '').replace(/\/+$/, '') || '/');
 </script>
 
 <svelte:head>
@@ -21,9 +24,9 @@
 	<div class="nav-inner">
 		<span class="brand">Chasm Viewer</span>
 		<div class="tabs">
-			<a class="tab" class:active={questsActive} href="{base}/">Quests</a>
-			<a class="tab" class:active={modsActive} href="{base}/mods">Mods</a>
-			<a class="tab" class:active={enhancementsActive} href="{base}/enhancements">Enhancements</a>
+			{#each TABS as tab (tab.href)}
+				<a class="tab" class:active={path === tab.href} href="{base}{tab.href}">{tab.label}</a>
+			{/each}
 		</div>
 	</div>
 </nav>

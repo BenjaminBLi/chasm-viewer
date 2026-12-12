@@ -1,9 +1,10 @@
 <script>
 	import PageShell from '$lib/PageShell.svelte';
+	import TileBar from '$lib/TileBar.svelte';
 	import { jsonResource } from '$lib/jsonResource.svelte.js';
+	import { plural, toInt } from '$lib/text.js';
 
 	const data = jsonResource('enhancements.json');
-	let items = $derived(data.items);
 
 	/**
 	 * A single reward tier: the progress needed, the reward, and whether it is
@@ -13,23 +14,24 @@
 
 	/**
 	 * Turn a raw json entry into the shape the card renders. `breakpoints` is a
-	 * list of `[threshold, reward]` pairs, which we sort ascending so the bar
-	 * reads left-to-right even if the data is out of order.
+	 * list of `[threshold, claim]` pairs, sorted ascending so the bar reads
+	 * left-to-right even if the data is out of order.
 	 * @param {Record<string, any>} item
 	 */
 	function parse(item) {
-		const progress = Number(item.current_progress ?? 0);
+		const progress = toInt(item.current_progress, 0);
 		const raw = Array.isArray(item.breakpoints) ? item.breakpoints : [];
 
 		/** @type {Tier[]} */
 		const tiers = raw
-			.map((pair) => ({ threshold: Number(pair?.[0] ?? 0), reward: String(pair?.[1] ?? '') }))
+			.map((/** @type {any} */ pair) => ({ threshold: toInt(pair?.[0], 0), reward: String(pair?.[1] ?? '') }))
 			.sort((a, b) => a.threshold - b.threshold)
 			.map((tier) => ({ ...tier, active: progress >= tier.threshold }));
 
+		const name = String(item.stat ?? 'unknown');
 		return {
-			stat: String(item.stat ?? 'unknown'),
-			label: String(item.stat ?? 'unknown').toUpperCase(),
+			stat: name,
+			label: name.toUpperCase(),
 			progress,
 			tiers,
 			// The final breakpoint is the goal for the whole track.
@@ -39,8 +41,7 @@
 	}
 
 	// Rows render in file order, so the json controls the stat ordering.
-	let enhancements = $derived(items.map(parse));
-
+	let enhancements = $derived(data.items.map(parse));
 </script>
 
 <svelte:head>
@@ -61,27 +62,22 @@
 				<h2 class="card-title">{entry.label}</h2>
 				<span class="progress">{entry.progress} / {entry.goal}</span>
 				<span class="summary">
-					{entry.unlocked} of {entry.tiers.length}
-					{entry.tiers.length === 1 ? 'reward' : 'rewards'} active
+					{entry.unlocked} of {plural(entry.tiers.length, 'reward')} active
 				</span>
 			</div>
 
 			<div class="track">
 				<!-- One tile per breakpoint. The textual reward list below carries the
 				     same information, so the bar itself is a single labelled image. -->
-				<div
-					class="bar"
-					role="img"
-					aria-label="{entry.unlocked} of {entry.tiers.length} rewards active"
-				>
-					{#each entry.tiers as tier (tier.threshold)}
-						<span
-							class="tile"
-							class:active={tier.active}
-							title="{tier.threshold} — {tier.reward}"
-						></span>
-					{/each}
-				</div>
+				<TileBar
+					size="lg"
+					label="{entry.unlocked} of {entry.tiers.length} rewards active"
+					tiles={entry.tiers.map((tier) => ({
+						key: tier.threshold,
+						active: tier.active,
+						title: `${tier.threshold} — ${tier.reward}`
+					}))}
+				/>
 
 				<ul class="tiers">
 					{#each entry.tiers as tier (tier.threshold)}
@@ -136,8 +132,6 @@
 	}
 
 	.card-title {
-		margin: 0;
-		font-size: 1.15rem;
 		letter-spacing: 0.06em;
 	}
 
@@ -147,29 +141,6 @@
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		color: #94a3b8;
-	}
-
-	.bar {
-		display: flex;
-		gap: 4px;
-	}
-
-	.tile {
-		flex: 1 1 0;
-		height: 1.5rem;
-		border: 1px solid #1e293b;
-		border-radius: 4px;
-		background: #0b1424;
-		transition:
-			background 0.15s ease,
-			border-color 0.15s ease,
-			box-shadow 0.15s ease;
-	}
-
-	.tile.active {
-		border-color: #38bdf8;
-		background: #38bdf8;
-		box-shadow: 0 0 12px -2px rgba(56, 189, 248, 0.6);
 	}
 
 	.summary {

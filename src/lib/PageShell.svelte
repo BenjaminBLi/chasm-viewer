@@ -97,6 +97,46 @@
 		background: #111c33;
 	}
 
+	/* Shared card heading, so every page title reads the same. */
+	:global(.card-title) {
+		margin: 0;
+		font-size: 1.15rem;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+
+	/* Label + control pair used inside toolbars (sort, filters). */
+	:global(.field) {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	:global(.field-label) {
+		color: #94a3b8;
+		font-size: 0.9rem;
+	}
+
+	/* Secondary toolbar button, e.g. "back to the list". */
+	:global(.button) {
+		padding: 0.55rem 0.8rem;
+		border: 1px solid #1e293b;
+		border-radius: 10px;
+		background: #0b1424;
+		color: #e2e8f0;
+		font: inherit;
+		font-size: 0.95rem;
+		cursor: pointer;
+		transition:
+			border-color 0.15s ease,
+			background 0.15s ease;
+	}
+
+	:global(.button:hover) {
+		border-color: #38bdf8;
+		background: #111c33;
+	}
+
 	/* Shared themed form controls used inside toolbars. */
 	:global(.control) {
 		padding: 0.55rem 0.8rem;

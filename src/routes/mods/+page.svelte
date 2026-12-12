@@ -1,6 +1,7 @@
 <script>
 	import PageShell from '$lib/PageShell.svelte';
 	import { jsonResource } from '$lib/jsonResource.svelte.js';
+	import { matchesQuery } from '$lib/text.js';
 
 	const data = jsonResource('mods.json');
 	let items = $derived(data.items);
@@ -108,20 +109,14 @@
 		return { index, name: RARITIES[index], total, hasEffect };
 	}
 
-	let filtered = $derived.by(() => {
-		const q = query.trim().toLowerCase();
-		return items.filter((item) => {
-			if (typeFilter !== 'All' && item.type !== typeFilter) return false;
-			if (subtypeFilter !== 'All' && item.subtype !== subtypeFilter) return false;
-			if (!q) return true;
-			return (
-				String(item.title ?? '').toLowerCase().includes(q) ||
-				String(item.subtype ?? '').toLowerCase().includes(q) ||
-				String(item.owner ?? '').toLowerCase().includes(q) ||
-				String(item.effect ?? '').toLowerCase().includes(q)
-			);
-		});
-	});
+	let filtered = $derived(
+		items.filter(
+			(item) =>
+				(typeFilter === 'All' || item.type === typeFilter) &&
+				(subtypeFilter === 'All' || item.subtype === subtypeFilter) &&
+				matchesQuery(item, ['title', 'subtype', 'owner', 'effect'], query)
+		)
+	);
 
 	/**
 	 * Broad gear groups, in the order they should appear. Anything unrecognised
@@ -180,16 +175,16 @@
 			placeholder="Search title or effect…"
 			bind:value={query}
 		/>
-		<label class="filter">
-			<span class="filter-label">Type</span>
+		<label class="field">
+			<span class="field-label">Type</span>
 			<select class="control" bind:value={typeFilter}>
 				<option value="All">All</option>
 				<option value="Mod">Mod</option>
 				<option value="Accessory">Accessory</option>
 			</select>
 		</label>
-		<label class="filter">
-			<span class="filter-label">Category</span>
+		<label class="field">
+			<span class="field-label">Category</span>
 			<select class="control" bind:value={subtypeFilter}>
 				<option value="All">All</option>
 				{#each subtypes as subtype (subtype)}
@@ -201,6 +196,7 @@
 
 	{#each sorted as item (item.id)}
 		{@const rarity = rarityOf(item)}
+		{@const stats = statsOf(item)}
 		<article class="card mod-card" data-rarity={rarity.name}>
 			<h2 class="card-title">{item.title}</h2>
 			<!-- Chips sit on their own row so a long title can never squeeze them, and
@@ -223,9 +219,9 @@
 					<span class="type count">×{Number(item.quantity)}</span>
 				{/if}
 			</div>
-			{#if statsOf(item).length > 0}
+			{#if stats.length > 0}
 				<dl class="stats">
-					{#each statsOf(item) as stat (stat.key)}
+					{#each stats as stat (stat.key)}
 						<div class="stat">
 							<dt>{stat.label}</dt>
 							<dd>{stat.value}</dd>
@@ -241,17 +237,6 @@
 </PageShell>
 
 <style>
-	.filter {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.filter-label {
-		color: #94a3b8;
-		font-size: 0.9rem;
-	}
-
 	/* Grade colours follow the usual mmo ladder: grey, green, blue, purple,
 	   orange. Each card exposes its grade as --rarity so the border, title and
 	   chip all tint from one value. */
@@ -283,10 +268,6 @@
 	}
 
 	.card-title {
-		margin: 0;
-		font-size: 1.15rem;
-		max-width: 100%;
-		overflow-wrap: anywhere;
 		color: var(--rarity);
 	}
 
