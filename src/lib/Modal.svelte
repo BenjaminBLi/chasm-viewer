@@ -48,8 +48,8 @@
 		width: min(900px, 100%);
 		max-height: 90vh;
 		overflow-y: auto;
-		background: #0b1424;
-		border: 1px solid #1e293b;
+		background: var(--panel);
+		border: 1px solid var(--line);
 		border-radius: 18px;
 		padding: 3rem clamp(1.5rem, 5vw, 3.5rem);
 		box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6);
@@ -64,8 +64,8 @@
 		height: 2.5rem;
 		border: none;
 		border-radius: 50%;
-		background: #1e293b;
-		color: #e2e8f0;
+		background: var(--line);
+		color: var(--text);
 		font-size: 1.5rem;
 		line-height: 1;
 		cursor: pointer;
@@ -73,7 +73,7 @@
 	}
 
 	.close:hover {
-		background: #334155;
+		background: var(--line-strong);
 	}
 
 	@keyframes fade {

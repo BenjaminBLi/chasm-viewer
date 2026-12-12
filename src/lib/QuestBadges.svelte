@@ -29,7 +29,7 @@
 		font-size: 0.8rem;
 		font-weight: 600;
 		border: 1px solid currentColor;
-		color: #94a3b8;
+		color: var(--muted);
 	}
 
 	.severity[data-level='1'] {
@@ -60,6 +60,6 @@
 		font-weight: 600;
 		border: 1px solid rgba(251, 191, 36, 0.5);
 		background: rgba(251, 191, 36, 0.12);
-		color: #fbbf24;
+		color: var(--warn);
 	}
 </style>

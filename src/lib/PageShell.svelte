@@ -58,7 +58,7 @@
 
 	.page-header p {
 		margin: 0.5rem 0 0;
-		color: #94a3b8;
+		color: var(--muted);
 	}
 
 	.toolbar {
@@ -70,12 +70,12 @@
 	}
 
 	.status {
-		color: #94a3b8;
+		color: var(--muted);
 		font-size: 1.05rem;
 	}
 
 	.status.error {
-		color: #f87171;
+		color: var(--danger);
 	}
 
 	.grid {
@@ -92,9 +92,9 @@
 	   parent via the children snippet, so we expose these selectors globally. */
 	:global(.card) {
 		padding: 1.4rem;
-		border: 1px solid #1e293b;
+		border: 1px solid var(--line);
 		border-radius: 14px;
-		background: #111c33;
+		background: var(--surface);
 	}
 
 	/* Shared card heading, so every page title reads the same. */
@@ -113,17 +113,17 @@
 	}
 
 	:global(.field-label) {
-		color: #94a3b8;
+		color: var(--muted);
 		font-size: 0.9rem;
 	}
 
 	/* Secondary toolbar button, e.g. "back to the list". */
 	:global(.button) {
 		padding: 0.55rem 0.8rem;
-		border: 1px solid #1e293b;
+		border: 1px solid var(--line);
 		border-radius: 10px;
-		background: #0b1424;
-		color: #e2e8f0;
+		background: var(--panel);
+		color: var(--text);
 		font: inherit;
 		font-size: 0.95rem;
 		cursor: pointer;
@@ -133,17 +133,17 @@
 	}
 
 	:global(.button:hover) {
-		border-color: #38bdf8;
-		background: #111c33;
+		border-color: var(--accent);
+		background: var(--surface);
 	}
 
 	/* Shared themed form controls used inside toolbars. */
 	:global(.control) {
 		padding: 0.55rem 0.8rem;
-		border: 1px solid #1e293b;
+		border: 1px solid var(--line);
 		border-radius: 10px;
-		background: #0b1424;
-		color: #e2e8f0;
+		background: var(--panel);
+		color: var(--text);
 		font: inherit;
 		font-size: 0.95rem;
 		transition:
@@ -152,12 +152,12 @@
 	}
 
 	:global(.control::placeholder) {
-		color: #64748b;
+		color: var(--faint);
 	}
 
 	:global(.control:focus) {
 		outline: none;
-		border-color: #38bdf8;
+		border-color: var(--accent);
 		box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
 	}
 

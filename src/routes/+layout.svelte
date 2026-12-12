@@ -34,10 +34,28 @@
 {@render children()}
 
 <style>
+	/* One palette for the whole site. Pages and components read these names, so
+	   a colour change happens in one place instead of in every style block. */
+	:global(:root) {
+		--bg: #0f172a;
+		--panel: #0b1424;
+		--surface: #111c33;
+		--line: #1e293b;
+		--line-strong: #334155;
+		--text: #e2e8f0;
+		--text-soft: #cbd5e1;
+		--muted: #94a3b8;
+		--faint: #64748b;
+		--accent: #38bdf8;
+		--ok: #4ade80;
+		--warn: #fbbf24;
+		--danger: #f87171;
+	}
+
 	:global(body) {
 		margin: 0;
-		background: #0f172a;
-		color: #e2e8f0;
+		background: var(--bg);
+		color: var(--text);
 		font-family:
 			system-ui,
 			-apple-system,
@@ -52,7 +70,7 @@
 		z-index: 5;
 		background: rgba(11, 20, 36, 0.85);
 		backdrop-filter: blur(8px);
-		border-bottom: 1px solid #1e293b;
+		border-bottom: 1px solid var(--line);
 	}
 
 	.nav-inner {
@@ -68,7 +86,7 @@
 	.brand {
 		font-weight: 600;
 		letter-spacing: -0.01em;
-		color: #e2e8f0;
+		color: var(--text);
 	}
 
 	.tabs {
@@ -80,7 +98,7 @@
 		padding: 0.45rem 0.9rem;
 		border-radius: 9px;
 		text-decoration: none;
-		color: #94a3b8;
+		color: var(--muted);
 		font-size: 0.95rem;
 		transition:
 			background 0.15s ease,
@@ -88,13 +106,13 @@
 	}
 
 	.tab:hover {
-		color: #e2e8f0;
-		background: #1e293b;
+		color: var(--text);
+		background: var(--line);
 	}
 
 	.tab.active {
-		color: #0f172a;
-		background: #38bdf8;
+		color: var(--bg);
+		background: var(--accent);
 		font-weight: 600;
 	}
 </style>

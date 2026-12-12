@@ -1,6 +1,7 @@
 <script>
 	import PageShell from '$lib/PageShell.svelte';
 	import { jsonResource } from '$lib/jsonResource.svelte.js';
+	import { sortCards, toCards } from '$lib/mods.js';
 	import { matchesQuery } from '$lib/text.js';
 
 	const data = jsonResource('mods.json');
@@ -20,14 +21,16 @@
 	// Subcategories come from the data itself, so new kinds show up without code
 	// changes. They are scoped to the active type so hidden types don't offer
 	// categories that can only ever return nothing.
-	let subtypes = $derived([
-		...new Set(
-			items
-				.filter((item) => typeFilter === 'All' || item.type === typeFilter)
-				.map((item) => String(item.subtype ?? ''))
-				.filter(Boolean)
-		)
-	].sort());
+	let subtypes = $derived.by(() => {
+		/** @type {Set<string>} */
+		const found = new Set();
+		for (const item of items) {
+			if (typeFilter !== 'All' && item.type !== typeFilter) continue;
+			const subtype = String(item.subtype ?? '');
+			if (subtype) found.add(subtype);
+		}
+		return [...found].sort();
+	});
 
 	// Switching type can strip the chosen category from the options above; drop
 	// back to All so the select never shows a value it no longer contains.
@@ -35,126 +38,20 @@
 		if (subtypeFilter !== 'All' && !subtypes.includes(subtypeFilter)) subtypeFilter = 'All';
 	});
 
-	/**
-	 * Friendly names for the known keys in a `bonuses` object. Anything else is
-	 * humanized from its camelCase key so new stats render without a code change.
-	 * @type {Record<string, string>}
-	 */
-	const STAT_LABELS = {
-		ac: 'AC',
-		saves: 'Saves',
-		attack: 'Attack',
-		damage: 'Damage',
-		spellAttack: 'Spell Attack',
-		spellDamage: 'Spell Damage'
-	};
-
-	/**
-	 * Flatten an item's `bonuses` into label/value pairs for display. Values are
-	 * signed, since every bonus reads as a modifier (e.g. "AC +3").
-	 * @param {Record<string, any>} item
-	 */
-	function statsOf(item) {
-		const bonuses = item.bonuses;
-		if (!bonuses || typeof bonuses !== 'object') return [];
-		return Object.entries(bonuses)
-			.filter(([, value]) => Number(value) !== 0 && value !== null && value !== '')
-			.map(([key, value]) => {
-				const label =
-					STAT_LABELS[key] ??
-					key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
-				const n = Number(value);
-				return { key, label, value: Number.isFinite(n) ? `${n > 0 ? '+' : ''}${n}` : String(value) };
-			});
-	}
-
-	/**
-	 * MMO-style rarity ladder, lowest grade first. The index into this array is
-	 * the grade, so a new tier is just another entry plus its colour in the css.
-	 */
-	const RARITIES = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
-
-	/** Bonuses totalling this much sit at the bottom of the ladder. */
-	const BASE_TOTAL = 6;
-	/** Every this many points above the base is one grade up. */
-	const TOTAL_PER_GRADE = 2;
-	/** Carrying a bonus effect is worth a grade on its own. */
-	const EFFECT_GRADE_BONUS = 1;
-
-	/**
-	 * Sum of every numeric bonus on an item, the raw input to its grade.
-	 * @param {Record<string, any>} item
-	 */
-	function statTotal(item) {
-		const bonuses = item.bonuses;
-		if (!bonuses || typeof bonuses !== 'object') return 0;
-		return Object.values(bonuses).reduce((sum, value) => sum + (Number(value) || 0), 0);
-	}
-
-	/**
-	 * Grade an item from its stat total, where a bonus effect counts as one extra
-	 * grade. Clamped to the ends of the ladder.
-	 * @param {Record<string, any>} item
-	 */
-	function rarityOf(item) {
-		const total = statTotal(item);
-		const hasEffect = String(item.effect ?? '').trim().length > 0;
-		// Floor the stat-derived grade before adding the effect bump, so a weak stat
-		// line can't cancel out the bump an effect is meant to guarantee.
-		const fromStats = Math.max(0, Math.floor((total - BASE_TOTAL) / TOTAL_PER_GRADE));
-		const index = Math.min(
-			RARITIES.length - 1,
-			fromStats + (hasEffect ? EFFECT_GRADE_BONUS : 0)
-		);
-		return { index, name: RARITIES[index], total, hasEffect };
-	}
-
-	let filtered = $derived(
-		items.filter(
-			(item) =>
-				(typeFilter === 'All' || item.type === typeFilter) &&
-				(subtypeFilter === 'All' || item.subtype === subtypeFilter) &&
-				matchesQuery(item, ['title', 'subtype', 'owner', 'effect'], query)
+	// One card model per matching row, sorted once. Grading and bonus reading
+	// happen in mods.js, so the sort and the markup reuse a single result.
+	let sorted = $derived(
+		sortCards(
+			toCards(
+				items.filter(
+					(item) =>
+						(typeFilter === 'All' || item.type === typeFilter) &&
+						(subtypeFilter === 'All' || item.subtype === subtypeFilter) &&
+						matchesQuery(item, ['title', 'subtype', 'owner', 'effect'], query)
+				)
+			)
 		)
 	);
-
-	/**
-	 * Broad gear groups, in the order they should appear. Anything unrecognised
-	 * falls to the end under 'Other'.
-	 */
-	const GROUP_ORDER = ['Weapon', 'Armor', 'Focus', 'Accessory', 'Other'];
-
-	/**
-	 * Bucket an item by what it is worn or swung as, derived from its subtype so
-	 * the json stays free of a redundant group field.
-	 * @param {Record<string, any>} item
-	 */
-	function groupOf(item) {
-		if (item.type === 'Accessory') return 'Accessory';
-		const subtype = String(item.subtype ?? '');
-		if (/armor|armorless/i.test(subtype)) return 'Armor';
-		if (/weapon/i.test(subtype)) return 'Weapon';
-		if (/staff|focus/i.test(subtype)) return 'Focus';
-		return 'Other';
-	}
-
-	// Ordering runs group, then subtype label, then rarity best-first, so the list
-	// reads as a gear locker rather than a flat pile.
-	let sorted = $derived.by(() =>
-		[...filtered].sort((a, b) => {
-			const byGroup = GROUP_ORDER.indexOf(groupOf(a)) - GROUP_ORDER.indexOf(groupOf(b));
-			if (byGroup !== 0) return byGroup;
-			const bySubtype = String(a.subtype ?? '').localeCompare(String(b.subtype ?? ''));
-			if (bySubtype !== 0) return bySubtype;
-			const byGrade = rarityOf(b).index - rarityOf(a).index;
-			if (byGrade !== 0) return byGrade;
-			// Within a grade, the bigger stat line wins, then fall back to the title.
-			const byTotal = statTotal(b) - statTotal(a);
-			if (byTotal !== 0) return byTotal;
-			return String(a.title).localeCompare(String(b.title));
-		})
-	);
-
 </script>
 
 <svelte:head>
@@ -195,9 +92,7 @@
 	{/snippet}
 
 	{#each sorted as item (item.id)}
-		{@const rarity = rarityOf(item)}
-		{@const stats = statsOf(item)}
-		<article class="card mod-card" data-rarity={rarity.name}>
+		<article class="card mod-card" data-rarity={item.rarity.name}>
 			<h2 class="card-title">{item.title}</h2>
 			<!-- Chips sit on their own row so a long title can never squeeze them, and
 			     they wrap inside the card instead of overflowing it. -->
@@ -212,16 +107,16 @@
 				{/if}
 				<!-- Grade is derived from the stat total, so it always matches the
 				     numbers shown below rather than a field that can drift. -->
-				<span class="type rarity">{rarity.name}</span>
+				<span class="type rarity">{item.rarity.name}</span>
 				<span class="type" data-type={item.type}>{item.type}</span>
 				<!-- Mods aren't unique, so identical ones are stored once with a count. -->
 				{#if Number(item.quantity ?? 1) > 1}
 					<span class="type count">×{Number(item.quantity)}</span>
 				{/if}
 			</div>
-			{#if stats.length > 0}
+			{#if item.stats.length > 0}
 				<dl class="stats">
-					{#each stats as stat (stat.key)}
+					{#each item.stats as stat (stat.key)}
 						<div class="stat">
 							<dt>{stat.label}</dt>
 							<dd>{stat.value}</dd>
@@ -238,16 +133,17 @@
 
 <style>
 	/* Grade colours follow the usual mmo ladder: grey, green, blue, purple,
-	   orange. Each card exposes its grade as --rarity so the border, title and
-	   chip all tint from one value. */
+	   orange. This scale is local to this page because the other pages do not
+	   grade anything. Each card exposes its grade as --rarity so the border,
+	   title and chip all tint from one value. */
 	.mod-card[data-rarity='Common'] {
-		--rarity: #94a3b8;
+		--rarity: var(--muted);
 	}
 	.mod-card[data-rarity='Uncommon'] {
-		--rarity: #4ade80;
+		--rarity: var(--ok);
 	}
 	.mod-card[data-rarity='Rare'] {
-		--rarity: #38bdf8;
+		--rarity: var(--accent);
 	}
 	.mod-card[data-rarity='Epic'] {
 		--rarity: #a78bfa;
@@ -257,7 +153,7 @@
 	}
 
 	.mod-card {
-		--rarity: #94a3b8;
+		--rarity: var(--muted);
 		border-color: color-mix(in srgb, var(--rarity) 45%, transparent);
 		display: flex;
 		flex-direction: column;
@@ -293,13 +189,13 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		background: #1e293b;
-		color: #94a3b8;
+		background: var(--line);
+		color: var(--muted);
 	}
 
 	.type[data-type='Mod'] {
 		background: rgba(56, 189, 248, 0.15);
-		color: #38bdf8;
+		color: var(--accent);
 	}
 
 	.type[data-type='Accessory'] {
@@ -308,8 +204,8 @@
 	}
 
 	.subtype {
-		background: #1e293b;
-		color: #cbd5e1;
+		background: var(--line);
+		color: var(--text-soft);
 		text-transform: none;
 		letter-spacing: 0;
 		font-weight: 500;
@@ -317,13 +213,13 @@
 
 	.count {
 		background: rgba(74, 222, 128, 0.15);
-		color: #4ade80;
+		color: var(--ok);
 		font-variant-numeric: tabular-nums;
 	}
 
 	.owner {
 		background: rgba(251, 191, 36, 0.15);
-		color: #fbbf24;
+		color: var(--warn);
 		text-transform: none;
 		letter-spacing: 0;
 	}
@@ -342,9 +238,9 @@
 		align-items: baseline;
 		gap: 0.35rem;
 		padding: 0.2rem 0.55rem;
-		border: 1px solid #1e293b;
+		border: 1px solid var(--line);
 		border-radius: 8px;
-		background: #0b1424;
+		background: var(--panel);
 	}
 
 	.stat dt {
@@ -352,7 +248,7 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		color: #64748b;
+		color: var(--faint);
 	}
 
 	.stat dd {
@@ -360,12 +256,12 @@
 		font-size: 0.85rem;
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
-		color: #e2e8f0;
+		color: var(--text);
 	}
 
 	.card-effect {
 		margin: 0;
-		color: #94a3b8;
+		color: var(--muted);
 		line-height: 1.55;
 	}
 </style>

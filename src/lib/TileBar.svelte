@@ -29,9 +29,9 @@
 	.tile {
 		flex: 1 1 0;
 		height: 0.6rem;
-		border: 1px solid #1e293b;
+		border: 1px solid var(--line);
 		border-radius: 3px;
-		background: #0b1424;
+		background: var(--panel);
 		transition:
 			background 0.15s ease,
 			border-color 0.15s ease,
@@ -39,8 +39,8 @@
 	}
 
 	.tile.active {
-		border-color: #38bdf8;
-		background: #38bdf8;
+		border-color: var(--accent);
+		background: var(--accent);
 		box-shadow: 0 0 12px -2px rgba(56, 189, 248, 0.6);
 	}
 

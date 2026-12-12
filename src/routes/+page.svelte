@@ -185,19 +185,19 @@
 	.quest-card:hover,
 	.faction-card:hover {
 		transform: translateY(-3px);
-		border-color: #38bdf8;
+		border-color: var(--accent);
 		box-shadow: 0 10px 30px -12px rgba(56, 189, 248, 0.5);
 	}
 
 	.quest-card:focus-visible,
 	.faction-card:focus-visible {
-		outline: 2px solid #38bdf8;
+		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
 
 	.card-quest {
 		margin: 0;
-		color: #cbd5e1;
+		color: var(--text-soft);
 		font-size: 1rem;
 	}
 
@@ -207,8 +207,8 @@
 		border-radius: 999px;
 		font-size: 0.8rem;
 		font-weight: 600;
-		border: 1px solid #334155;
-		color: #94a3b8;
+		border: 1px solid var(--line-strong);
+		color: var(--muted);
 	}
 
 	.panel-badges {
@@ -217,7 +217,7 @@
 
 	.panel-planet {
 		margin: 0 0 0.25rem;
-		color: #38bdf8;
+		color: var(--accent);
 		font-size: 0.95rem;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
@@ -233,6 +233,6 @@
 		margin: 0;
 		font-size: 1.15rem;
 		line-height: 1.7;
-		color: #cbd5e1;
+		color: var(--text-soft);
 	}
 </style>

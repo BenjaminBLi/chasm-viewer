@@ -140,12 +140,12 @@
 		font-size: 0.85rem;
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
-		color: #94a3b8;
+		color: var(--muted);
 	}
 
 	.summary {
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--faint);
 	}
 
 	.tiers {
@@ -161,18 +161,18 @@
 		display: flex;
 		align-items: baseline;
 		gap: 0.6rem;
-		color: #64748b;
+		color: var(--faint);
 	}
 
 	.tier.active {
-		color: #cbd5e1;
+		color: var(--text-soft);
 	}
 
 	.threshold {
 		flex-shrink: 0;
 		min-width: 3ch;
 		padding: 0.15rem 0.5rem;
-		border: 1px solid #334155;
+		border: 1px solid var(--line-strong);
 		border-radius: 999px;
 		font-size: 0.75rem;
 		font-weight: 600;
@@ -181,8 +181,8 @@
 	}
 
 	.tier.active .threshold {
-		border-color: #38bdf8;
-		color: #38bdf8;
+		border-color: var(--accent);
+		color: var(--accent);
 	}
 
 	.reward {

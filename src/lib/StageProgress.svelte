@@ -55,17 +55,17 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
-		color: #64748b;
+		color: var(--faint);
 	}
 
 	.stage-count {
 		font-size: 0.8rem;
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
-		color: #94a3b8;
+		color: var(--muted);
 	}
 
 	.stage-count.complete {
-		color: #4ade80;
+		color: var(--ok);
 	}
 </style>
