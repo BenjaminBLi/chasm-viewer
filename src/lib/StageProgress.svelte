@@ -14,6 +14,7 @@
 	 */
 	let { item, size = 'sm', padded = false } = $props();
 
+	/** @type {{ current: number; max: number; complete: boolean; tiles: Array<{ key: number; active: boolean }>} */
 	let progress = $derived(stageOf(item));
 </script>
 
